@@ -1,0 +1,11 @@
+.pulse .intro button,.pulse dialog button{width:auto;height:auto;padding:15px 20px;font:600 16px Space;pointer-events:auto;border-color:#485579;transition:.24s}
+.pulse .intro button:hover,.pulse dialog button:hover:enabled{transform:translateY(-3px);border-color:var(--lime);box-shadow:0 6px 25px #649fff36}
+.pulse .send,.pulse .next{background:var(--lime);color:#061324}
+.pulse dialog{background:#0d142a;color:white;border:1px solid #435076;border-radius:24px;width:min(520px,94vw);padding:clamp(20px,4vw,36px);animation:enter .35s}
+.pulse dialog::backdrop{background:#030718cc;backdrop-filter:blur(8px)}
+.pulse dialog h2{font-size:clamp(24px,4vw,32px);line-height:1.1;letter-spacing:-.04em}
+.pulse dialog p{margin:18px 0;font-size:16px;color:#c1cde3}
+.pulse dialog .close{float:right;padding:0;width:36px;height:36px}
+.pulse dialog .answer{display:block;width:100%;text-align:left;margin:10px 0;border-radius:12px}
+.pulse dialog .right{color:#70ffcb;border-color:#70ffcb;background:#14534155}
+.pulse dialog .wrong{color:#ffb1ba;border-color:#ff8596}

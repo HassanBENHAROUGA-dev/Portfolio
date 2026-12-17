@@ -1,0 +1,19 @@
+{
+  "devDependencies": {
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "pdfjs-dist": "^6.5.438",
+    "playwright": "^1.66.0",
+    "sharp": "^0.35.6",
+    "simple-icons": "^11.15.0",
+    "wrangler": "^4.174.0"
+  },
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public --project-name=hassan-benharouga --branch=main",
+    "login": "wrangler login --scopes account:read user:read pages:write",
+    "city": "esbuild city-engine.js --bundle --format=esm --minify --outfile=public/flight3d.js"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

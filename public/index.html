@@ -1,0 +1,77 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hassan Benharouga — Full Stack Software Engineer</title>
+<meta name="description" content="Hassan Benharouga — Java, Spring Boot and Angular. Five engineering case studies.">
+<meta name="theme-color" content="#090b0a">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/concepts.css">
+<link rel="stylesheet" href="/pulse.css">
+<link rel="stylesheet" href="/story.css">
+<link rel="stylesheet" href="/universe.css">
+<link rel="alternate" hreflang="en" href="/">
+<link rel="alternate" hreflang="fr" href="/fr/">
+<link rel="preload" href="/disk.webp" as="image">
+<script>
+ // Reloading the landing URL starts before the dive. Keep anchors and back/forward navigation intact.
+ if(!location.hash && performance.getEntriesByType('navigation')[0]?.type==='reload'){
+   history.scrollRestoration='manual'
+   const resetLanding=()=>{if(!location.hash)scrollTo({top:0,behavior:'instant'})}
+   document.addEventListener('DOMContentLoaded',resetLanding,{once:true})
+   addEventListener('pageshow',()=>{
+     requestAnimationFrame(()=>{
+       resetLanding()
+       history.scrollRestoration='auto'
+     })
+   },{once:true})
+ }
+</script>
+<script defer src="/concepts.js"></script>
+</head>
+<body class="pulse">
+<header id="haut">
+  <a class="logo" href="#haut" aria-label="Hassan Benharouga, home">HB<span>.</span></a>
+  <nav><a href="#projets">Projects</a><a href="#experience">Timeline</a><a class="git" href="#profil">Contact ↘</a><div class="langs"><a href="/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a> / <a href="/fr/" lang="fr" hreflang="fr" aria-label="Français">FR</a></div></nav>
+</header>
+<main>
+<div class="entry">
+<section class="hero">
+  <div class="singularity" aria-hidden="true"></div>
+  <div class="intro">
+    <div class="mono role"><img src="/hassan.webp" width="44" height="44" alt="" fetchpriority="high">Software Engineer · Full Stack Developer</div>
+    <h1>Hassan<br>Benharouga<span>.</span></h1>
+    <p>I’m a full stack software engineer specializing in Java, Spring Boot and Angular. I design and build complex business applications and distributed systems. My work spans event-driven architectures, real-time data processing and enterprise application modernization.</p>
+    <div class="actions"><a class="cta" href="#galaxy">Explore my work <b>↓</b></a><a class="contact git" href="/Hassan-Benharouga-EN.pdf" target="_blank" rel="noopener">Résumé ↗</a></div>
+  </div>
+  <div class="stack-line"><a href="#bank">Java</a><a href="#distributed">Spring Boot</a><a href="#energy">Angular</a><a href="#commerce">Microservices</a><a href="#energy">Kafka</a></div>
+  <div class="controls mono"><span></span><button disabled aria-label="Pause animation">Ⅱ</button></div>
+</section>
+</div>
+<section id="projets" aria-label="Selected work"></section>
+<section id="profil">
+  <div class="portrait"><img src="/hassan.webp" width="720" height="720" alt="Hassan Benharouga" loading="lazy"></div>
+  <div>
+    <small class="mono">// 02</small>
+    <h2>About me<span>.</span></h2>
+    <p>Based in the Paris region, I work across Java services and Angular interfaces. I’m particularly interested in how teams can trace an event, compare data versions and understand why a result changed.</p>
+    <address><a href="mailto:hassan.benharouga@gmail.com">hassan.benharouga@gmail.com</a><a href="tel:+33634125701">+33 6 34 12 57 01</a></address>
+    <div class="actions"><a target="_blank" rel="noopener" class="resume" href="/Hassan-Benharouga-EN.pdf">View résumé ↗</a><a class="cta" href="https://github.com/HassanBENHAROUGA-dev">My GitHub profile <b>↗</b></a></div>
+  </div>
+</section>
+<section id="experience">
+  <small class="mono">// 03</small>
+  <h2>Experience<span>.</span></h2>
+  <article><div><h3>Onepoint</h3><small>November 16, 2026 – present</small></div><div><strong>Full Stack Software Engineer</strong><p>Consulting assignment in a distributed Spring Boot environment. I’m expanding my frontend skills with React and Redux.</p></div></article>
+  <article><div><h3>Zenika</h3><small>May – October 30, 2026</small></div><div><strong>Full Stack Consultant</strong><p>Hands-on training in domain-driven design, messaging with Kafka and container orchestration with Kubernetes.</p></div></article>
+  <article><div><h3>Sully Group</h3><small>Jan 2024 – Mar 2026</small></div><div><strong>Software Engineer</strong><p>I built a shared gateway for energy management and billing applications and upgraded the platform from Java 11 to 21 and Spring Boot 2 to 3.</p></div></article>
+  <article><div><h3>Capgemini</h3><small>Nov 2022 – Nov 2023</small></div><div><strong>Full Stack and Backend Developer</strong><p>I developed role management and Node.js APIs for a social support application, then worked on Spring Boot services for a banking migration.</p></div></article>
+  <article><div><h3>MDB Production</h3><small>May – Sep 2021</small></div><div><strong>Full Stack Developer Intern</strong><p>I built an e-commerce platform and a recommendation engine using collaborative filtering.</p></div></article>
+</section>
+</main>
+<footer>© Hassan Benharouga <a href="#haut">Back to top ↑</a></footer>
+</body>
+</html>
+

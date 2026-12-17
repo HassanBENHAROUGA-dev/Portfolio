@@ -1,0 +1,49 @@
+.picker{position:absolute;bottom:4%;left:6vw;display:flex;z-index:3;gap:4px;font:13px monospace;text-transform:capitalize}
+.picker a{padding:13px 10px;border-bottom:2px solid transparent}
+.picker .chosen{color:var(--lime);border-color:currentColor}
+.studio{--lime:#214aff;--line:#cbc9c3;background:#f8f6f0;color:#13162a}
+.studio .hero{background:none}
+.studio :is(p,.row div,footer,.controls span,.langs a:not([aria-current])){color:#454758}
+.studio .cta{color:white}
+.studio .cta:hover{background:#121427}
+.studio .row:hover{background:#e8eaf9}
+.studio button{color:inherit}
+.studio .git:hover{color:var(--lime)}
+.studio h1{font-family:Georgia,serif;font-weight:400;font-size:9vw;letter-spacing:-.08em}
+.studio h1::first-line{font-style:italic;color:var(--lime)}
+.art{position:absolute;width:min(42vw,68vh);aspect-ratio:1;right:4vw;display:grid;place-items:center}
+.art img{width:83%;border-radius:50%;filter:grayscale(1);border:6px solid var(--lime);animation:iris 1.2s both}
+.art svg{position:absolute;width:100%;fill:var(--lime);font:bold 16px Space;letter-spacing:3px}
+@keyframes iris{from{clip-path:circle(0%)}to{clip-path:circle(51%)}}
+.wave{--lime:#9dedff;background:#07091c;--line:#282d49}
+.wave .hero{background:radial-gradient(ellipse at 60% 100%,#342472,transparent 65%);justify-content:center;text-align:center;padding-bottom:21vh}
+.wave canvas{inset:auto 0 0;width:100%;height:43%;transform:none;aspect-ratio:auto;mask-image:linear-gradient(transparent,#000 36%,#000 73%,transparent)}
+.wave .intro{display:grid;justify-items:center}
+.wave h1{font-size:7.9vw;letter-spacing:-.08em}
+.langs a[aria-current]{color:var(--lime)}
+.wave h1{word-spacing:.04em}
+.wave .intro p{max-width:34em;margin-bottom:1.5em;color:#d4d7ed}
+.wave .controls span{color:white}
+@media(prefers-reduced-motion:no-preference){
+  :is(.studio,.wave):not(.paused) h1{animation:rise .95s both}
+  :is(.studio,.wave):not(.paused) .intro p{animation:enter .8s .34s both}
+  :is(.studio,.wave):not(.paused) .intro .actions{animation:enter .8s .55s both}
+  :is(.studio,.wave) .row b{transition:transform .35s}
+  :is(.studio,.wave) .row:hover b{transform:rotate(45deg) scale(1.3)}
+  @supports(animation-timeline:view()){
+    :is(.studio,.wave):not(.paused) article{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+  }
+}
+@keyframes rise{from{clip-path:inset(100% 0 0);transform:translateY(25px)}to{clip-path:inset(-10%);transform:none}}
+@media(max-width:760px){
+  .art{position:relative;right:auto;align-self:center;width:min(80vw,38svh);margin:24px 0}
+  .studio h1{font-size:15.5vw}
+  .wave .hero{align-items:center;padding-bottom:20vh;min-height:max(690px,100svh)}
+  .wave h1{font-size:14vw}
+  .studio .hero{padding-top:96px}
+  .wave canvas{position:absolute;height:30%}
+  .wave .actions{justify-content:center}
+  .picker{bottom:12px}
+  .controls span{display:none}
+  .hero{padding-bottom:72px}
+}
