@@ -93,10 +93,12 @@ function build({i,tone,state,lite}){
    cyl(x,2,5,1,3,dark)
    for(let j=0;j<4;j++)ring(x,1.2+j*.7,5,1,blue)
   }
-  route([[6,4,0],[5,6,3],[2,3.5,5],[-2,3.5,5]],blue,2,6)
-  const bars=[20,24,24,20].map((v,j)=>box(-1.35+j*.9,2,6.6,.72,1,.72,j%2?blue:white,true,true))
+  route([[6,4,0],[5,6,3],[2,3.5,5],[-2,3.5,5]],blue,2,3)
+  route([[-2,3.5,5],[0,5,5],[2,3.5,5]],0xdf85ff,2.18,3)
+  const readings=[20,24,24,20]
+  const bars=readings.map((v,j)=>box(-1.35+j*.9,2,6.6,.72,1,.72,j%2?blue:white,true,true))
   tick.push(s=>bars.forEach((bar,j)=>{
-   const h=(s<4?2:([20,24,24,20][j]-15)*.4)*ease((s-3)*3)
+   const h=(2+(readings[j]-20)*.4*ease((s-4)*3))*ease((s-3)*3)
    bar.scale.y=h;bar.position.y=h/2+.1;bar.visible=s>=3
   }))
  }else if(i===2){
@@ -105,11 +107,21 @@ function build({i,tone,state,lite}){
    for(let j=-2;j<=2;j++)box(x+j*.57,2.5,1,.32,5,.5,0xc0cada)
    box(x,5,1,3.5,.4,.7,white)
   }
-  const balances=[-6,6].map(x=>Array.from({length:12},(_,j)=>cyl(x,.18+j*.32,3,1,.27,gold,false,true)))
-  tick.push(s=>balances.forEach((batch,j)=>batch.forEach((coin,n)=>coin.visible=n<(j?4:12)+(j?1:-1)*Math.round(3*ease((s-2.5)*2)))))
-  route([[-6,2,3],[-3,5,3],[0,3,1]],tone,1,2.5)
-  route([[0,3,1],[3,5,3],[6,2,3]],gold,2.5,4)
-  for(let j=0;j<3;j++)route([[-6,6,0],[0,8+j*.5,0],[6,6,0]],white,4,6)
+  const record=box(-6,3,3,2,2.6,.18,white,true,true)
+  const fields=[0,1,2].map(j=>box(-6,3.6-j*.55,3.15,1.45,.17,.1,dark,true,true))
+  const scan=box(0,3,3.25,2.3,.12,.1,0x55ffbb,true,true)
+  tick.push(s=>{
+   const x=-6+6*ease(s-1)+6*ease(s-4)
+   record.position.x=x
+   fields.forEach((f,j)=>{
+    f.position.x=x
+    f.scale.x=.6+.35*Math.cos(j+3*ease(s-1))
+   })
+   scan.visible=s>=3&&s<4
+   scan.position.y=4.2-2.4*ease(s-3)
+  })
+  route([[-6,3,3],[-3,5,3],[0,3,3]],tone,1,2)
+  route([[0,3,3],[3,5,3],[6,3,3]],white,4,5)
  }else if(i===3){
   for(const x of [-6,0,6]){
    cyl(x,1.6,-2,2,3.2,0x594571)
@@ -121,14 +133,14 @@ function build({i,tone,state,lite}){
   gate.material=gate.material.clone()
   const doors=[-1,1].map(d=>box(d,2,2,2.25,4,.2,0x483568,false,true))
   const file=box(0,2,.5,2.6,2,.15,white,true,true)
-  const calendar=box(0,2,.7,2,1.5,.1,0x63ebda,true,true)
   tick.push(s=>{
-   const access=s>=2&&(state.choice===0||Math.floor(s)===3)
+   const access=(state.k===2||state.k===4)&&state.access
    doors.forEach((door,j)=>door.position.x=(j?1:-1)*(1.13+(access?2:0)))
-   gate.material.color.set(access?0x73f9bc:tone)
-   file.visible=access;calendar.visible=access&&state.calendar&&s>=3
+   gate.material.color.set(access?0x73f9bc:(state.k===2||state.k===4)?0xff4664:tone)
+   file.visible=access
   })
-  route([[6,4,-2],[4,6,0],[0,4,2]],tone,3,5)
+  route([[6,4,-2],[4,6,0],[0,4,2]],tone,3,4)
+  route([[0,2,5],[0,4,2],[0,4,-2]],blue,1,2)
  }else{
   const products=[]
   for(let j=0;j<3;j++){
@@ -163,32 +175,51 @@ function build({i,tone,state,lite}){
   lens.scale.z=.18
   tick.push((s,time)=>{
    products.forEach((obj,j)=>{
-    const selected=j===state.choice
-    const u=selected?ease((s-1.6)*2.5):0
-    obj.position.set((j-1)*5*(1-u),3-u*1.6+(selected&&s<2?.36:0),5*u)
+    const selected=state.cart.includes(j)
+    const u=selected?ease((s-2)*3):0
+    obj.position.set((j-1)*(5-3.5*u),3-u*1.6+(selected&&s<2?.36:0),5*u)
     obj.rotation.y=Math.sin(time+s)*.4
-    obj.scale.setScalar(selected?1:.75)
+    obj.scale.setScalar(selected?1-u*.45:.75)
    })
    suggestions.forEach((obj,j)=>{
-    obj.visible=s>=4&&state.choice===j
+    obj.visible=s>=5&&state.suggestion===j&&state.answer!==1
+    obj.position.x=4-4*(state.answer===0?ease((s-5)*4):0)
+    obj.position.y=state.answer===0?3:2
     if(j!==1)obj.rotation.y=Math.sin(time)*.58
    })
+   lens.position.x=suggestions[1].position.x;lens.position.y=suggestions[1].position.y+.25
    lens.visible=suggestions[1].visible
   })
-  route([[0,1,5],[2,4,5],[4,2,5]],tone,4,6)
+  route([[0,1,5],[0,5,1],[0,4,-6]],blue,2,3)
+  route([[0,4,-6],[-5,4,-3],[5,4,-3]],blue,3,4)
+  const frequencies=[-3,0,3].map((x,j)=>box(x,1,6,1.2,1,1,j===0?tone:steel,true,true))
+  tick.push(s=>frequencies.forEach((bar,j)=>{
+   bar.visible=state.k===4
+   const h=(state.scores?.[j]||0)*ease((s-4)*3)
+   bar.scale.y=h
+   bar.position.y=h/2+.1
+  }))
  }
  for(const mat of mats.values()){
   const parts=fixed.filter(m=>m.material===mat).map(m=>{m.updateMatrix();return m.geometry.applyMatrix4(m.matrix)})
   if(parts.length){scene.add(new T.Mesh(mergeGeometries(parts),mat));parts.forEach(g=>g.dispose())}
  }
  return {scene,camera,paint(time,aspect){
-  const s=Math.min(4.999,state.p*5)
+  const s=Math.min(state.steps-.001,state.p*state.steps)
   tick.forEach(fn=>fn(s,time))
   lamp.position.set(Math.sin(s*1.5)*5,6,5)
   camera.aspect=aspect
   const dist=Math.max(20,25/aspect)
   camera.position.set(6*Math.cos(s*.9),10+3*Math.cos(s*1.4),dist+Math.cos(s)*2)
-  camera.lookAt(0,2.5,1)
+  if(i===1){
+   const follow=ease(s-1.65),zoom=ease(s-1.8)
+   camera.position.set(-5+11*ease(s)-6*follow,9-3*zoom,dist-6*zoom+3*ease(s-3))
+   camera.lookAt(-4+9*ease(s)-5*follow,2.5,5*follow)
+  }else if(i===2){
+   const x=-6+6*ease(s-1)+6*ease(s-4)
+   camera.position.set(x+2,6,dist-6)
+   camera.lookAt(x,3,3)
+  }else camera.lookAt(0,2.5,1)
   camera.updateProjectionMatrix()
   screen.render(scene,camera)
  }}

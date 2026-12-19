@@ -1,12 +1,14 @@
+import {storyAudio,effect} from './audio.js'
+import {componentText} from './contributions.js'
 ﻿import {t} from './missions.js'
 import {graph} from './graphs.js'
-import {catalogue} from './districts.js'
+import {models} from './topology.js'
 
 export function lunch(zone,m,state,redraw){
  const get=q=>zone.querySelector(q)
  zone.classList.add('lunch')
  get('h2').textContent=m.name+' · via '+m.company
- get('.narration small').textContent=t('Illustrative payment · fictional data','Paiement pédagogique · données fictives')
+ get('.narration small').textContent=t('Fictional payment · internal route unconfirmed','Paiement fictif · circuit interne à confirmer')
  const diagram=graph(m.key)
  const view=get('.episode-view')
  view.append(diagram.el)
@@ -18,8 +20,8 @@ export function lunch(zone,m,state,redraw){
  diagram.el.addEventListener('click',e=>{
   const id=e.target.closest('[data-node]')?.dataset.node
   if(!id)return
-  const [tech,duty]=catalogue[0][id]
-  role.textContent=tech+' · '+duty
+  const {tech,duty}=models[m.key].nodes[id]
+  role.textContent=tech+' · '+duty+' · '+componentText(models[m.key].nodes[id].work)
  })
  Object.assign(state,{declined:false,restaurant:0,price:12,credit:42})
  function paint(){
@@ -31,14 +33,14 @@ export function lunch(zone,m,state,redraw){
   const dish=restaurant?t('Pasta','Pâtes'):t('Salad','Salade')
   const outcome=declined?t('Insufficient funds','Solde insuffisant'):t('Payment accepted','Paiement accepté')
   const copy=[
-   [t('Lunch allowance','Le budget déjeuner'),t('An employer credits employees’ digital meal cards. Follow one employee’s card through lunch.','Une entreprise crédite les cartes numériques de ses salariés en titres-restaurant. Suis l’une de ces cartes jusqu’au déjeuner.'),t('Credit','Crédit')+' +'+credit+' €'],
+   [t('Lunch allowance','Le budget déjeuner'),t('An employer credits employees’ digital meal cards.','Une entreprise crédite les cartes numériques de ses salariés en titres-restaurant.'),t('Credit','Crédit')+' +'+credit+' €'],
    [t('Lunch break','Pause déjeuner'),t('On the way to lunch, the employee checks the balance on a phone. Nearby partner restaurants light up.','En chemin, le salarié consulte son solde sur son téléphone. Les restaurants partenaires s’illuminent.'),t('Balance','Solde')+' · '+credit+' €'],
-   [t('Where to eat?','Où déjeuner ?'),t('Choose a partner restaurant and its lunch special.','Choisis un restaurant partenaire et son plat du jour.'),venue+' · '+dish+' · '+price+' €'],
-   [t('Tap to pay','Paiement sans contact'),t('The employee holds the card near the reader. Choose a starting balance to test the outcome.','Le salarié approche sa carte du terminal. Choisis un solde de départ pour tester le paiement.'),credit+' €　→　'+price+' €'],
+   [t('Where to eat?','Où déjeuner ?'),t('The employee picks a partner restaurant and orders lunch.','Le salarié choisit un restaurant partenaire et commande son repas.'),venue+' · '+dish+' · '+price+' €'],
+   [t('Tap to pay','Paiement sans contact'),t('The employee holds the card near the reader.','Le salarié approche sa carte du terminal.'),credit+' €　→　'+price+' €'],
    [t('Across the city','À travers la cité'),t('The reader sends the payment request to a processing centre. The light traces an illustrative route.','Le terminal transmet la demande au centre de traitement. La lumière montre un trajet illustratif.'),venue+'　→　'+price+' €'],
    [t('Checking the request','Vérification du paiement'),t('The meal and restaurant meet the conditions in this example. The centre checks the available balance.','Le repas et le restaurant remplissent les conditions de cet exemple. Le centre vérifie le solde disponible.'),credit+' € '+(declined?'<':'≥')+' '+price+' €'],
    [outcome,declined?t('The terminal turns red. The purchase is declined and the balance stays unchanged.','Le terminal devient rouge. Le paiement est refusé et le solde reste intact.'):t('The terminal turns green. The restaurant receives confirmation and the meal is deducted.','Le terminal passe au vert. Le commerçant reçoit la confirmation et le repas est débité.'),t('Balance','Solde')+' · '+credit+' € → '+after+' €'],
-   [t('Inside the platform','Sous la ville'),t('Explore four React apps, nine Spring Boot services and their dedicated databases. Dashed paths are illustrative. This diagram does not specify the payment implementation.','Explore 4 applications React, 9 services Spring Boot et leurs bases dédiées. Les pointillés sont indicatifs. Le circuit réel du paiement reste à confirmer.'),'']
+   [t('Inside the platform','Sous la ville'),t('The platform includes four React apps, nine Spring Boot services and their dedicated databases. Dashed paths are illustrative. This diagram does not specify the payment implementation.','La plateforme comprend 4 applications React, 9 services Spring Boot et leurs bases dédiées. Les pointillés sont indicatifs. Le circuit réel du paiement reste à confirmer.'),'']
   ][k]
   get('h3').textContent=copy[0]
   explain.textContent=copy[1]
@@ -56,7 +58,10 @@ export function lunch(zone,m,state,redraw){
    button.onclick=()=>{
     if(k===2)state.restaurant=n
     else state.declined=!!n
-    paint();redraw();options.children[n].focus({preventScroll:true})
+    paint();redraw()
+    if(k===6)storyAudio(zone,m.key,state)
+    else effect('select')
+    options.children[n].focus({preventScroll:true})
    }
    options.append(button)
   })

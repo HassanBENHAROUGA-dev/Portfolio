@@ -1,10 +1,11 @@
+import {effect} from './audio.js'
 ﻿import {t} from './missions.js'
 import {graph} from './graphs.js'
 
 export function task(key){
  const box=document.createElement('div')
  box.className='demo'
- const diagram={fix:'bank',scope:'distributed',agents:'agents',billing:'billing',rights:'access',discovery:'commerce'}[key]
+ const diagram={fix:'bank',scope:'scope',agents:'agents',billing:'billing',rights:'access',discovery:'commerce'}[key]
  const network=diagram?graph(diagram):null
  const choices=document.createElement('div')
  choices.className='variants'
@@ -25,39 +26,39 @@ export function task(key){
  box.append(choices,screen,message,controls)
  let option=0,index=0,timer,steps=[]
  const options={
-  scope:['A','B'],billing:[t('Month','Mois'),'15 min'],
+  scope:['01','02'],billing:[t('Month','Mois'),'15 min'],
   rights:[t('Reader','Lecture'),'Admin',t('Edit roles','Gérer les rôles')],
   fix:['Migration',t('Before fix','Avant'),t('After fix','Après')],
   recommend:['A','B']
  }[key]||[]
  function prepare(){
-   const x=option?'B':'A'
+   const x=option?'02':'01'
    const yes=t('Allowed','Autorisé'),no=t('Denied','Refusé')
    switch(key){
     case 'scope':return [
-     ['F',t('One React application starts a request.','Une application React lance une requête.')],
-     ['F S'+(option+1),t('Illustrative API call to service ','Exemple d’appel API au service ')+x],
+     ['F'+(option+1),t('One React application starts a request.','Une application React lance une requête.')],
+     ['F'+(option+1)+' S'+(option+1),t('Illustrative API call to service ','Exemple d’appel API au service ')+x],
      ['S'+(option+1)+' D'+(option+1),t('Only its own database is involved.','Seule sa base dédiée est utilisée.')]
     ]
     case 'agents':return [
-     ['D A',t('Incoming measurements enter the model.','Le modèle reçoit les mesures.')],
-     ['A C',t('Several agents contribute to real-time calculations.','Plusieurs agents participent au calcul en temps réel.')],
-     ['C R',t('The calculated results become available.','Les résultats calculés sont disponibles.')],
-     ['R G',t('The gateway exposes the results to the interface.','La passerelle expose les résultats à l’interface.')]
+     ['IN E',t('Incoming measurements enter the model.','Le modèle reçoit les mesures.')],
+     ['E A',t('Several agents contribute to real-time calculations.','Plusieurs agents participent au calcul en temps réel.')],
+     ['A R',t('The calculated results become available.','Les résultats calculés sont disponibles.')],
+     ['R',t('The gateway exposes the results to the interface.','La passerelle expose les résultats à l’interface.')]
     ]
     case 'billing':return [
      ['V',t('Two versions cover the same month.','Deux versions couvrent le même mois.')],
      ['V C',t('Subtract V1 from V2 for each interval.','Calculer V2 moins V1 pour chaque intervalle.')],
      [option?'C Q':'C M',option?t('Two intervals differ by equal and opposite amounts.','Deux intervalles présentent des écarts opposés.'):t('The two changes cancel out over the month.','Les deux écarts se compensent sur le mois.')],
-     [option?'Q D':'M D',t('The Angular view displays the selected resolution.','Angular affiche le niveau de détail choisi.')]
+     [option?'Q':'M',t('The Angular view displays the selected resolution.','Angular affiche le niveau de détail choisi.')]
     ]
     case 'rights':return option===2?[
-     ['A UI',t('The administrator selects a role in Angular.','L’administrateur choisit un rôle dans Angular.')],
-     ['UI API',t('The administration screen submits a permission change.','L’écran d’administration envoie la modification des droits.')],
-     ['API RB',t('Express checks the administrator’s permissions.','Express vérifie les droits de l’administrateur.')]
+     ['A ADM',t('The administrator selects a role in Angular.','L’administrateur choisit un rôle dans Angular.')],
+     ['ADM API',t('The administration screen submits a permission change.','L’écran d’administration envoie la modification des droits.')],
+     ['API MG',t('Express updates the selected role.','Express met à jour le rôle sélectionné.')]
     ]:[
-     [option?'A UI':'U UI',t('Request access to permission settings.','Demande d’accès à la gestion des droits.')],
-     ['UI API',t('Angular submits the action to the Express API.','Angular transmet l’action à l’API Express.')],
+     [option?'A ADM':'U UI',t('Request access to permission settings.','Demande d’accès à la gestion des droits.')],
+     [option?'ADM API':'UI API',t('Angular submits the action to the Express API.','Angular transmet l’action à l’API Express.')],
      ['API RB',t('The API checks the role. ','L’API contrôle le rôle. ')+(option?yes:no)]
     ]
     case 'discovery':return [
@@ -86,6 +87,7 @@ export function task(key){
  }
  function paint(){
    const [ids,caption,value]=steps[index]
+   if(key==='discovery'&&index>=3&&box.closest('.frame')?.classList.contains('show'))effect(index===3?'discover':'send')
    if(network){
     network.focus(ids.split(' '))
     network.output.textContent=(index+1)+' / '+steps.length+' · '+caption

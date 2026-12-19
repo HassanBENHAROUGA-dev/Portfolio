@@ -1,3 +1,4 @@
+import {flightAudio} from './audio.js'
 ﻿import {createPlanet} from './planet.js'
 import {relief} from './relief.js'
 import {missions,t} from './missions.js'
@@ -169,6 +170,7 @@ export function journey(entry,still){
  }
  if(!still&&active>=0&&render&&(!frame||change))frame=requestAnimationFrame(animate)
  if(still){cancelAnimationFrame(frame);frame=0}
+ flightAudio(entry,still?0:speed)
  const plunge=entry>.46&&entry<1?Math.sin((entry-.46)/.54*Math.PI):0
  warp(entry<1?entry:progress,still?0:Math.max(speed,plunge))
 }

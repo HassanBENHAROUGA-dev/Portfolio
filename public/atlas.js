@@ -1,3 +1,4 @@
+import {effect} from './audio.js'
 ﻿import {missions,t} from './missions.js'
 import {projectPanel} from './project-panel.js'
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -93,6 +94,7 @@ export function atlas(root){
   }
   if(instant)return arrive()
 
+  effect('travel')
   fly.className='launch'
   Object.assign(fly.style,{top:r.top+'px',left:r.left+'px',width:r.width+'px',height:r.height+'px'})
   document.body.append(fly)

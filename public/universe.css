@@ -341,3 +341,107 @@ canvas.business-canvas{position:absolute;inset:0;width:100%;height:100%;transfor
  .lunch .keyline{margin:0;padding:4px 0}
  .lunch .network button{height:min(6svh,85%);font-size:10px}
 }
+
+.project-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0}
+.project-links a,.chapter summary{color:var(--city,#ffc888);font:500 15px/1.6 Space;cursor:pointer}
+.chapter details[open]{max-height:24svh;overflow:auto}
+.chapter .scheme output{display:block;max-height:12svh;overflow:auto}
+.spatial .scheme .network,.lunch .scheme .network{min-height:0;max-height:100%}
+.lunch .episode-view .scheme,.spatial .city-view .scheme{grid-template-rows:minmax(0,1fr) auto;align-content:stretch;align-items:center;padding-block:12px}
+.spatial .city-view .scheme{padding-block:14svh 6svh}
+.spatial .scheme .keyline,.lunch .scheme .keyline{display:block;font:12px/1.35 Space;text-align:center}
+.spatial .inspector{overflow:auto}
+.network .muted{opacity:.42}
+.network button{min-height:0}
+#energy-story .scene-key span:nth-child(3){color:#df85ff}
+@media(max-width:760px){
+ .spatial .city-view .scheme{padding-block:12px 4px}
+ .spatial .scheme .keyline,.lunch .scheme .keyline{font-size:10px;margin:3px}
+ .spatial .city-view .network,.lunch .episode-view .network{height:100%!important}
+ .spatial .scheme .network button,.lunch .scheme .network button{border-radius:5px;box-shadow:none}
+}
+
+.copy h2,.episode-top h2,.city-top h2{overflow-wrap:anywhere}
+.host-frame{position:absolute;inset:0;border:1px solid var(--city,#83c8ff);border-radius:14px;background:#729ac808}
+#energy-story .scene-key span:nth-child(2):before{background:#65dfff}
+#energy-story .scene-key span:nth-child(3):before{background:#df85ff}
+#energy-story .readout{background:#040919d9;width:fit-content;margin:auto;padding:5px 13px;border-radius:10px}
+@media(max-width:930px){
+ .spatial .city-top small{display:none}
+ .spatial .city-top h2{font-size:clamp(12px,3.8vw,18px)}
+ .spatial .map-tabs{flex-shrink:0}
+ .spatial .map-tabs button{font-size:10px;padding:8px 5px}
+ .spatial .city-view{top:52px}
+}
+
+#energy-story .scene-key span:first-child:nth-last-child(2):before{background:#fff4da}
+/* Keep direct links stable while the shared WebGL renderer loads. */
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .district.awaiting-city{height:410svh}
+}
+
+/* Contribution scope stays independent of the city / diagram switch. */
+.scope-switch{position:sticky;top:0;z-index:3;order:-3;background:#060b16;padding:4px 0 9px}
+.scope-switch button{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:auto;padding:10px 12px;border:1px solid #8190a880;border-radius:10px;color:white;background:#101b2c;font:500 15px Space}
+.scope-switch button:after{content:'';width:30px;height:16px;border-radius:10px;background:radial-gradient(circle at 8px center,white 5px,transparent 6px),#55617a}
+.scope-switch button[aria-pressed=true]:after{background:radial-gradient(circle at 22px center,#061228 5px,transparent 6px),var(--city)}
+.inspector .scope-switch,.inspector .role-section,.inspector .facts{flex-shrink:0}
+.role-section{margin:10px 0 14px;text-align:left;font:15px/1.45 Space}
+.role-section summary{cursor:pointer;color:var(--city,#eee);font-weight:500;padding:4px 0}
+.role-body,.component-work{padding:10px 12px;border-left:2px solid var(--city,#aaa);background:#101929db;color:#e3eaf5}
+.role-body>b,.component-work>b{display:block;color:white;margin-bottom:5px}
+.role-body>b:not(:first-child){margin-top:14px}
+.role-body .personal-work,.component-work .personal-work{list-style:disc;margin:0 0 8px;padding:0 0 0 16px;color:#e3eaf5;font:inherit}
+.personal-work li+li{margin-top:6px}
+.personal-work li::marker{color:var(--city,#aaa)}
+.component-work{margin:10px 0;font:14px/1.45 Space}
+.delivery{display:inline-block;padding:3px 8px;border:1px solid #8797ac80;background:#162034;color:#d4deed;border-radius:7px;font:500 12px/1.35 Space}
+.delivery.team,.delivery.solo{border-color:var(--city);color:var(--city)}
+.show-work .overview{display:none}
+.show-work [data-work=false]{filter:grayscale(1) brightness(.77)}
+.show-work button[data-work=true]{opacity:1!important;box-shadow:0 0 13px color-mix(in srgb,var(--city) 32%,transparent)!important;border-color:var(--city);background:color-mix(in srgb,var(--city) 22%,#09101e)!important}
+.show-work button[data-work][aria-pressed=true]{outline:2px solid white;outline-offset:1px}
+.show-work .building[data-work=true]{filter:drop-shadow(0 0 8px var(--city))}
+.show-work .packet{display:none}
+.inspector .role-section[open]{order:-2}
+@media(max-width:930px){
+ .role-section{font-size:14px;margin:6px 0}
+ .scope-switch button{padding:7px 10px;font-size:14px}
+ .spatial .inspector{padding-top:0}
+ .spatial .facts{order:-1}
+}
+
+.role-body>b,.component-work>b{font:600 15px/1.35 Space}
+.scope-key{display:none;font:13px/1.4 Space;color:#c5d3e6}
+.show-work .scope-key{display:block}
+.show-work .scope-key:before{content:'◇ ';color:var(--city)}
+.show-work .scope-switch{margin-bottom:4px}
+.show-work .network button[data-work=false]{opacity:1!important;filter:grayscale(1)}
+@media(max-width:930px){
+ .show-work .inspector:has(.role-section[open]) .scope-key{order:-2}
+ .show-work .inspector:not(:has(.role-section[open])) .scope-key{display:none}
+}
+
+.sound-control{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));z-index:30;color:#e3eaf5;font:13px Space}
+.sound-control button{display:grid;place-items:center;cursor:pointer;width:42px;height:42px;border-radius:50%;border:1px solid #8797ac66;background:#060b16ed;color:inherit;padding:0}
+.sound-control svg{width:21px;height:21px}
+.sound-control .waves,.sound-control.audible .silent{display:none}
+.sound-control.audible .waves{display:block}
+.sound-control.audible button{color:#ffd69d;border-color:#ffc98f88}
+.sound-control label{display:none;position:absolute;right:0;top:100%;padding:12px 16px;align-items:center;gap:12px;background:#070d19fa;border:1px solid #8296b859;border-radius:14px}
+.sound-control.audible:is(:focus-within,:hover) label{display:flex}
+.sound-control input{width:120px;height:28px;accent-color:#ffc98f;cursor:pointer}
+.sound-control :focus-visible{outline:2px solid #ffdaaa;outline-offset:2px}
+.pulse .mission-navigation{padding-right:54px}
+.pulse header{margin-right:max(6vw,58px)}
+@media(max-width:600px){
+ .pulse header{margin-left:3vw}
+ .pulse header nav{gap:2vw;font-size:12px}
+ .pulse header .langs a{font-size:12px;padding-inline:3px}
+ .sound-control{top:5px;right:5px}
+ .pulse .mission-navigation{padding-right:50px}
+}
+
+.sound-control.at-home{top:max(23px,env(safe-area-inset-top))}
+.sound-control.audible.folded label{display:none}
+@media(max-width:760px){.sound-control.at-home{top:max(13px,env(safe-area-inset-top))}}

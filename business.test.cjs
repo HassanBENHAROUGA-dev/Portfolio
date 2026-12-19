@@ -14,17 +14,18 @@
  await zone.evaluate(e=>e.scrollIntoView({behavior:'instant'}))
  await zone.locator('canvas').waitFor()
  const next=zone.locator('.stepper button').last()
- for(let n=0;n<(i===0?8:5);n++){
+ const count=[8,5,6,5,6][i]
+ for(let n=0;n<count;n++){
  if(n)await next.click()
  await p.waitForTimeout(360)
- assert.equal(await zone.locator('.stepper span').textContent(),'0'+(n+1)+(i===0?' / 08':' / 05'))
- if((i===0&&n===2)||(i===3&&n===3)||(i===4&&n===0))await zone.locator('.choices button').last().click()
+ assert.equal(await zone.locator('.stepper span').textContent(),'0'+(n+1)+' / 0'+count)
+ if((i===0&&n===2)||(i===3&&n===3)||(i===4&&n===0))await zone.locator('.choices button').nth(1).click()
  if([1,2,4].includes(n))await p.screenshot({path:'biz'+width+'-'+i+'-'+n+'.png'})
  }
  console.log(width,i,await zone.locator('.readout').textContent())
  await zone.locator('.stepper button').first().click()
  await p.waitForTimeout(180)
- assert.equal(await zone.locator('.stepper span').textContent(),i===0?'07 / 08':'04 / 05')
+ assert.equal(await zone.locator('.stepper span').textContent(),'0'+(count-1)+' / 0'+count)
  await zone.locator('nav a').click()
  await p.locator('.district').nth(i).locator('.metropolis').waitFor()
  }

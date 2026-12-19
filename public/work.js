@@ -1,3 +1,5 @@
+import {installAudio} from './audio.js'
+import {roleSection} from './contributions.js'
 ﻿import {missions,t} from './missions.js'
 import {graph,stack} from './graphs.js'
 import {task} from './tasks.js'
@@ -68,12 +70,16 @@ missions.forEach((m,i)=>{
    panel.id=m.key+'-'+j
    const heading=j===0?'h2':'h3'
    const next=missions[i+1]?(cinematic?'approach-':'')+missions[i+1].key:'profil'
+   const shortcuts=j===0?'<nav class="project-links">'+[
+    [m.key+'-0','Architecture'],[m.key+'-1',t('Technologies','Technologies')],
+    [m.key+'-2',t('Flows','Flux')],...(cinematic?[[m.key+'-story',t('Story','Métier')]]:[])
+   ].map(([id,label])=>'<a href="#'+id+'">'+label+'</a>').join('')+'</nav>'+roleSection(m):''
    panel.innerHTML=`<div class="copy">
    <small>0${i+1} / 05　${m.company} · ${m.date}</small>
    <${heading} tabindex="-1">${title}</${heading}>
    ${j===0?'<strong>'+m.role+'</strong>':'<strong>'+m.name+'</strong>'}
    <p>${text}</p>${j===0?'<p class="explain">'+m.architecture+'</p>':''}
-   </div><div class="mount"></div><div class="step-nav">
+   ${shortcuts}</div><div class="mount"></div><div class="step-nav">
    <a href="#${j+1<scenes.length?m.key+'-'+(j+1):next}">${scenes[j+1]?.[0]||missions[i+1]?.name||t('About me','À propos')} ↓</a>
    <span>${j+1} / ${scenes.length}</span></div>`
    const frame=document.createElement('div')
@@ -95,6 +101,7 @@ missions.forEach((m,i)=>{
  wide.addEventListener('change',layout)
  layout()
 })
+if(cinematic)installAudio(missions)
 const progress=document.createElement('progress')
 progress.className='mission-progress'
 progress.max=all.length

@@ -157,7 +157,7 @@ export function buildLunch({state,lite},renderer){
   beams.push(beam([[-5,9,-7],[x,10,-3],[x,5,2]],.036))
  }
  const paths=[-3,3].map(x=>beam([[x+.52,1.65,1.24],[x+1,4,2],[0,6,1],[2,9,-3],[5,9,-7]],.055))
- const network=[[-9,7,5],[-5,9,-7],[5,9,-7],[9,7,5]].map((p,j)=>beam([p,[0,9+j*.35,0],[j<2?9:-9,5,11]],.045))
+
  const skyline=group()
  for(const [mat,parts] of blocks){
   const mesh=new T.Mesh(mergeGeometries(parts),mat)
@@ -206,7 +206,7 @@ export function buildLunch({state,lite},renderer){
    if(pos){flash.position.copy(pos);flash.intensity=28;flash.color.set(s>=5.62?result:0x4efff6)}
   })
   if(s>=6&&s<7){flash.position.set(x+.52,1.91,1.68);flash.color.set(result);flash.intensity=2.4}
-  network.forEach((show,j)=>show(s>=6.8,(time*.32+j/4)%1))
+
   const fade=ease((s-6.64)*1.7)
   for(const mat of blocks.keys()){mat.transparent=fade>0;mat.opacity=1-.86*fade;mat.depthWrite=fade<.2}
   const px=customer.position.x,pz=customer.position.z

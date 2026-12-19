@@ -5,14 +5,7 @@ const curve=points=>new T.CatmullRomCurve3(points.map(p=>V(...p)))
 const clamp=n=>Math.min(1,Math.max(0,n))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 let renderer,active
-const profiles=[
- {P:[-5,1,13],F:[6,1,10],O:[-15,4,5],K:[15,4,7],S1:[-9,-10,8],S2:[0,-12,9],S3:[10,-10,7],D1:[-12,12,4],D2:[-4,15,3],D3:[13,11,4]},
- {E:[-5,1,13],twin:[5,1,13],G:[0,-11,6],B:[11,-9,9],UI:[-11,-9,7],U:[-18,0,4],DB:[18,1,5],K:[-12,10,5],H:[12,10,5],J:[-5,15,2]},
- {S:[-6,1,12],X:[6,-1,10],B:[0,-12,13],D:[11,10,5],T:[-11,10,7]},
- {U:[-12,9,4],A:[12,9,4],UI:[-5,1,9],D:[14,-6,5],API:[0,-11,7],RB:[5,1,9],AWS:[-14,-6,6]},
- {U:[-14,10,3],F:[-6,2,8],G:[0,-11,8],SEC:[6,2,8],S1:[-11,-9,6],S2:[11,-9,7],E:[-16,1,6],R:[16,1,5],D:[7,15,3],P:[14,11,5]}
-]
-function model({i,tone,links,zone,main},lite){
+function model({i,tone,links,zone,main,nodes:components,hosting},lite){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.12,210)
  const color=new T.Color(tone)
  scene.fog=new T.FogExp2(new T.Color('#111933').lerp(color,.035),.014)
@@ -28,6 +21,9 @@ function model({i,tone,links,zone,main},lite){
  const neon=hex=>new T.MeshBasicMaterial({color:hex})
  const steel=metal(0x465978),dark=metal(0x142137),silver=metal(0x96a6b8)
  const light=neon(tone),white=neon(0xfff4da),glass=metal(0x11223a,.18)
+ const neutral=metal(0x465269)
+ const dimGlass=neon(0x455068)
+ let previousMode
  const nodes={},pipes=[],picks=[],beats=[]
  let group,batch
  function begin(){group=new T.Group();batch=new Map();scene.add(group)}
@@ -64,18 +60,35 @@ function model({i,tone,links,zone,main},lite){
  const starGeo=new T.BufferGeometry()
  starGeo.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1600},()=>{const a=rnd()*6.28;return [90*Math.sin(a),rnd()*80,90*Math.cos(a)]}).flat(),3))
  scene.add(new T.Points(starGeo,new T.PointsMaterial({color:0xffffff,size:.16,fog:false})))
- for(const [key,[x,z,h]] of Object.entries(profiles[i])){
+ if(hosting){
   begin()
-  const id=key==='twin'?'E':key
+  const hosted=Object.values(components).filter(n=>n.hosted)
+  const bounds=axis=>{
+   const values=hosted.map(n=>n.position[axis])
+   return [(Math.min(...values)+Math.max(...values))/2,(Math.max(...values)-Math.min(...values))/2+4]
+  }
+  const [x,w]=bounds(0),[z,d]=bounds(1)
+  for(const side of [-1,1]){
+   box(x,.08,z+side*d,w*2,.12,.12,light)
+   box(x+side*w,.08,z,.12,.12,d*2,light)
+  }
+  finish()
+ }
+ for(const {id,position:[x,z,h],type} of Object.values(components)){
+  begin()
   group.position.set(x,0,z)
   group.userData.id=id
   const trim=neon(tone)
-  const reactor=i===1&&id==='E'
+  const reactor=type==='reactor'
   const r=reactor?2.45:1.75
   cyl(.29,r+1,.58,steel,r+.6)
   ring(.55,r+.6,.085,trim)
   cyl(.85,r+.3,.55,dark)
-  if(reactor){
+  if(type==='actor'){
+   cyl(1.35,1.05,1,dark,.72)
+   piece(new T.SphereGeometry(.55,16,10),silver,0,2.4,0)
+   ring(2.4,1.1,.04,trim)
+  }else if(reactor){
    cyl(h*.5,1.6,h-1,glass)
    for(let j=0;j<20;j++){
     const a=j*Math.PI/10
@@ -98,15 +111,13 @@ function model({i,tone,links,zone,main},lite){
    }
    box(0,h,0,4.7,1.1,2.4,silver)
    box(0,h-.51,1.24,4.6,.18,.1,trim)
-  }else if(id==='DB'||(i===0&&id.startsWith('D'))||(i===2&&id==='D')){
+  }else if(type==='database'){
    cyl(h/2,r,h,glass)
    for(let j=1;j<=h;j++){cyl(j,r+.25,.58,steel);ring(j+.26,r+.24,.08,trim)}
   }else if(i===0){
-   const count=id==='F'?4:1
-   for(let j=0;j<count;j++){
-    const dx=count===1?0:(j%2-.5)*2,dz=count===1?0:(Math.floor(j/2)-.5)*2
-    const size=count===1?3:1.55
-    const level=h-j*.65
+   {
+    const dx=0,dz=0,size=type==='frontend'?3.45:2.7
+    const level=h
     box(dx,level/2+1,dz,size,level-1,size,glass)
     for(let k=2;k<level;k++){
      box(dx,k,dz,size+.08,.06,size+.08,trim)
@@ -115,7 +126,7 @@ function model({i,tone,links,zone,main},lite){
     for(const dir of [-1,1])box(dx+dir*size*.5,level/2+1,dz,size*.1,level,size+.15,silver)
     box(dx,level+.54,dz,size,.19,size,light)
    }
-   if(id==='K')for(let j=0;j<3;j++)ring(h+j*.6,2.7-j*.3,.1,trim)
+
   }else if(i===2){
    box(0,h/2,0,3,h,3,glass)
    for(let k=1;k<h;k++){
@@ -137,6 +148,11 @@ function model({i,tone,links,zone,main},lite){
    piece(new T.SphereGeometry(2,32,14,0,Math.PI*2,0,Math.PI/2),metal(0x8165a2),0,h*.86,0)
    for(let j=0;j<8;j++)piece(new T.TorusGeometry(2.02,.04,5,24,Math.PI).rotateY(j*Math.PI/8),white,0,h*.86,0)
    ring(h*.86,2.14,.11,trim)
+  }else if(i===4&&type==='analysis'){
+   cyl(h/2,1.6,h,steel)
+   piece(new T.SphereGeometry(1.9,24,12,0,Math.PI*2,0,Math.PI/2),glass,0,h,0)
+   for(let j=0;j<4;j++)box(j*.57-.85,1.3+j*.31,1.63,.32,1+j*.62,.12,trim)
+   ring(h,2,.12,trim)
   }else if(i===4){
    cyl(h/2,1.3,h,steel)
    for(let j=1;j<h;j+=2){
@@ -155,7 +171,7 @@ function model({i,tone,links,zone,main},lite){
    box(0,h+.5,0,2,.8,2,dark)
   }
   finish()
-  if(id===main&&key!=="twin"){
+  if(id===main){
    const mark=zone.querySelector('[data-crest]')?.getAttribute('href')
    if(mark){
     const map=new T.TextureLoader().load(mark)
@@ -172,27 +188,38 @@ function model({i,tone,links,zone,main},lite){
     group.add(crest)
    }
   }
+  for(const mesh of group.children)mesh.userData.original=mesh.material
   picks.push(group)
-  nodes[key]={id,group,trim,anchor:V(x,h+1.35,z),port:V(x,Math.max(1.3,h*.51),z)}
+  nodes[id]={id,group,trim,anchor:V(x,h+1.35,z),port:V(x,h+.78,z)}
  }
- const edges=[...links]
- if(i===1)edges.push(['E','twin',true])
- for(const [a,b,dash] of edges){
-  const start=nodes[a].port,end=nodes[b].port
+ for(const {a,b,dotted:dash,type,color:ink} of links){
+  const reverse=type==='response'
+  const start=nodes[a].port.clone(),end=nodes[b].port.clone()
+  const direction=end.clone().sub(start).setY(0).normalize()
+  const offset=V(direction.z,0,-direction.x).multiplyScalar(.42)
+  start.add(offset).addScaledVector(direction,.88)
+  end.add(offset).addScaledVector(direction,-.88)
   const mid=start.clone().lerp(end,.5)
-  mid.y+=b==='twin'?1.5:.6
+  mid.y=Math.max(start.y,end.y)+(reverse?1:2.4)
   const path=new T.CatmullRomCurve3([start,mid,end])
-  const rail=new T.Mesh(new T.TubeGeometry(path,24,b==='twin'?.21:.105,6,false),dark)
-  scene.add(rail)
-  const line=new T.Line(new T.BufferGeometry().setFromPoints(path.getPoints(40)),new T.LineDashedMaterial({color:tone,dashSize:dash?.38:100,gapSize:.22}))
-  line.position.y=b==='twin'?.23:.12
+  const signal=neon(ink)
+  for(const p of [start,end]){
+   const port=new T.Mesh(new T.SphereGeometry(.19,8,6),signal)
+   port.position.copy(p)
+   scene.add(port)
+  }
+  const tip=new T.Mesh(new T.ConeGeometry(reverse?.15:.23,.6,8),signal)
+  tip.position.copy(path.getPointAt(.86))
+  tip.quaternion.setFromUnitVectors(V(0,1,0),path.getTangentAt(.86))
+  scene.add(tip)
+  const line=new T.Line(new T.BufferGeometry().setFromPoints(path.getPoints(48)),new T.LineDashedMaterial({color:ink,dashSize:dash?.38:100,gapSize:.22}))
+  line.userData.ink=new T.Color(ink)
   line.computeLineDistances()
   scene.add(line)
-  const conduit=new T.Mesh(new T.TubeGeometry(path,24,.055,5,false),neon(tone))
-  conduit.position.y=b==="twin"?-.22:line.position.y
+  const conduit=new T.Mesh(new T.TubeGeometry(path,24,reverse?.03:.065,5,false),signal)
   line.userData.conduit=conduit
   scene.add(conduit)
-  const halo=new T.Mesh(new T.TubeGeometry(path,24,.29,6,false),new T.MeshBasicMaterial({color:tone,transparent:true,opacity:.18,depthWrite:false,blending:T.AdditiveBlending}))
+  const halo=new T.Mesh(new T.TubeGeometry(path,24,.29,6,false),new T.MeshBasicMaterial({color:ink,transparent:true,opacity:.18,depthWrite:false,blending:T.AdditiveBlending}))
   halo.position.y=conduit.position.y
   line.userData.halo=halo
   scene.add(halo)
@@ -211,21 +238,40 @@ function model({i,tone,links,zone,main},lite){
   camera.aspect=ratio
   camera.fov=ratio<1.1?69:54
   camera.position.copy(route.getPoint(t))
-  camera.lookAt(aim.getPoint(t))
+  const focus=nodes[zone.dataset.focus]
+  if(focus&&focus.id===selected){
+   const target=focus.port.clone()
+   target.y*=.58
+   const eye=target.clone().add(V(4,8,ratio<1?17:13))
+   camera.position.copy(eye)
+   camera.lookAt(target)
+  }else camera.lookAt(aim.getPoint(t))
   camera.updateProjectionMatrix()
   lamp.position.set(3*Math.sin(time),6,4+4*Math.cos(time))
-  for(const node of Object.values(nodes))node.trim.color.copy(color).multiplyScalar(node.id===selected?1.9:.48)
+  const personal=zone.classList.contains('show-work')
+  for(const node of Object.values(nodes)){
+   const lit=components[node.id].work.length>0
+   if(previousMode!==personal){
+    for(const mesh of node.group.children){
+     const original=mesh.userData.original
+     mesh.material=personal&&!lit&&!original.map?(original.isMeshStandardMaterial?neutral:dimGlass):original
+    }
+   }
+   node.trim.color.copy(color).multiplyScalar(personal?(node.id===selected?3:1.75):(node.id===selected?1.9:.48))
+  }
+  previousMode=personal
   for(const {a,b,line} of pipes){
-   line.userData.hit=a===selected||b===selected
+   line.userData.hit=!personal&&(a===selected||b===selected)
    line.userData.halo.visible=line.userData.hit
    line.userData.halo.material.opacity=.16+.08*Math.sin(time*4)
    line.userData.conduit.visible=line.userData.hit&&!line.userData.dashed
-   line.material.color.copy(color).multiplyScalar(line.userData.hit?2:.4)
+   line.material.color.copy(line.userData.ink).multiplyScalar(line.userData.hit?2:.4)
   }
   beats.forEach(({line,path,n},j)=>{
    const pt=path.getPoint((time*.28+n/3)%1)
    pt.y+=line.userData.conduit.position.y
-   const size=line.userData.hit?.205:.075
+   const size=personal?0:line.userData.hit?.205:.075
+   particles.setColorAt(j,line.userData.ink)
    particles.setMatrixAt(j,matrix.makeScale(size,size,size).setPosition(pt))
   })
   particles.instanceMatrix.needsUpdate=true
@@ -264,6 +310,7 @@ export function mount(config){
   if(!city)return
   city.scene.traverse(obj=>{
    obj.geometry?.dispose()
+   if(obj.userData.original!==obj.material)obj.userData.original?.dispose()
    obj.material?.map?.dispose()
    obj.material?.dispose()
    obj.shadow?.dispose()
@@ -291,6 +338,7 @@ export function mount(config){
   const rect=zone.getBoundingClientRect()
   const p=reduce()?0:clamp((56-rect.top)/Math.max(1,rect.height-innerHeight+56))
   if(manual!==null&&Math.abs(p-overrideAt)>.16)manual=null
+  if(Math.abs(p-currentProgress)>.001)delete zone.dataset.focus
   currentProgress=p
   const target=manual??smooth((p-.74)/.2)
   mix=manual===null||reduce()?target:mix+Math.sign(target-mix)*Math.min(Math.abs(target-mix),elapsed/520)

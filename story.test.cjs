@@ -14,7 +14,7 @@ const assert=require('node:assert/strict')
  assert.deepEqual(await page.locator('.chapter h2').allTextContents(),['Pluxee','RTE','HSBC · BELLE','AFJ','MDB Production'])
  assert.equal(await page.locator('.layers').count(),5)
  assert.equal(await page.locator('.demo').count(),7)
- assert.equal(await page.locator('.network').count(),16)
+ assert.equal(await page.locator('.network').count(),17)
  const beats=page.locator('.beat')
  for(let i=0;i<17;i++){
    await beats.nth(i).evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}))
@@ -30,7 +30,7 @@ const assert=require('node:assert/strict')
    }
    if(width>=930){
     const rect=await frame.boundingBox()
-    if(rect.y<50||rect.y+rect.height>846)console.log(width,i,rect)
+    assert.ok(rect.y>=50&&rect.y+rect.height<=846,name+' '+JSON.stringify(rect))
    }
    const node=frame.locator('[data-node][aria-pressed=false]').first()
    if(await node.count()){
